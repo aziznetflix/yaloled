@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Control Panel</title>
+  <link rel="stylesheet" href="cf/styles.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+  <!-- Loading Spinner -->
+  <div id="loadingSpinner" class="loading-spinner hidden">
+    <div class="spinner"></div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <div class="app" data-theme="day">
+    <header class="topbar">
+      <div class="branding">
+        <img src="Logo.png" alt="Logo" class="brand-logo">
+        <div class="title-block">
+          <h1 data-i18n="title">لوحة تحكم</h1>
+        </div>
+      </div>
+      <div class="actions">
+        <div class="theme-toggle-wrapper">
+          <span class="toggle-icon">☀️</span>
+          <label class="toggle-switch">
+            <input type="checkbox" id="themeToggle" aria-label="Toggle theme">
+            <span class="toggle-slider"></span>
+          </label>
+          <span class="toggle-icon">🌙</span>
+        </div>
+        <div class="lang-dropdown-wrapper">
+          <button class="lang-btn" id="langToggle" type="button" aria-label="Select language">
+            <span class="btn-icon" aria-hidden="true">🌐</span>
+          </button>
+          <div class="lang-dropdown" id="langDropdown">
+            <button type="button" class="lang-option" data-lang="ar">العربية</button>
+            <button type="button" class="lang-option" data-lang="en">English</button>
+            <button type="button" class="lang-option" data-lang="fr">Français</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="financial-bar-container">
+      <div class="header-financial-bar">
+        <div class="period-selector-header">
+          <button type="button" class="period-btn-header active" data-period="all" data-i18n="periodAll">كل المدة</button>
+          <button type="button" class="period-btn-header" data-period="year" data-i18n="periodYear">سنة</button>
+          <button type="button" class="period-btn-header" data-period="month" data-i18n="periodMonth">شهر</button>
+          <select id="yearSelect" class="period-select-header" style="display: none;">
+            <option value="" data-i18n="selectYear">اختر السنة</option>
+          </select>
+          <select id="monthSelect" class="period-select-header" style="display: none;">
+            <option value="" data-i18n="selectMonth">اختر الشهر</option>
+            <option value="1" data-i18n="monthOption1">1 - يناير</option>
+            <option value="2" data-i18n="monthOption2">2 - فبراير</option>
+            <option value="3" data-i18n="monthOption3">3 - مارس</option>
+            <option value="4" data-i18n="monthOption4">4 - أبريل</option>
+            <option value="5" data-i18n="monthOption5">5 - مايو</option>
+            <option value="6" data-i18n="monthOption6">6 - يونيو</option>
+            <option value="7" data-i18n="monthOption7">7 - يوليو</option>
+            <option value="8" data-i18n="monthOption8">8 - أغسطس</option>
+            <option value="9" data-i18n="monthOption9">9 - سبتمبر</option>
+            <option value="10" data-i18n="monthOption10">10 - أكتوبر</option>
+            <option value="11" data-i18n="monthOption11">11 - نوفمبر</option>
+            <option value="12" data-i18n="monthOption12">12 - ديسمبر</option>
+          </select>
+        </div>
+        <div class="header-financial-content">
+          <div class="header-financial-item debt">
+            <span class="header-financial-label" data-i18n="totalDebt">إجمالي الديون</span>
+            <span class="header-financial-value" id="totalDebtValue">0.00 DT</span>
+            <span class="header-financial-date" id="debtDate"></span>
+          </div>
+          <div class="header-financial-divider"></div>
+          <div class="header-financial-item profit">
+            <span class="header-financial-label" data-i18n="totalProfit">إجمالي الأرباح</span>
+            <span class="header-financial-value" id="totalProfitValue">0.00 DT</span>
+            <span class="header-financial-date" id="profitDate"></span>
+          </div>
+          <div class="excel-actions">
+            <button type="button" class="excel-btn export-btn" id="exportExcel" title="تصدير إلى Excel" data-i18n-title="exportExcelTitle">
+              <span>📥</span>
+              <span data-i18n="exportExcel">تصدير Excel</span>
+            </button>
+            <button type="button" class="excel-btn import-btn" id="importExcel" title="استيراد من Excel" data-i18n-title="importExcelTitle">
+              <span>📤</span>
+              <span data-i18n="importExcel">استيراد Excel</span>
+            </button>
+            <button type="button" class="excel-btn delete-btn" id="deleteAllData" title="حذف جميع البيانات" data-i18n-title="deleteAllDataTitle">
+              <span>🗑️</span>
+              <span data-i18n="deleteAllData">حذف البيانات</span>
+            </button>
+            <input type="file" id="excelFileInput" accept=".xlsx,.xls" style="display: none;">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <main class="layout">
+      <section class="card stats-card">
+        <div class="stat">
+          <span class="stat-label" data-i18n="totalAccounts">إجمالي الحسابات</span>
+          <span class="stat-value" id="totalCount">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label" data-i18n="activeAccounts">نشط</span>
+          <span class="stat-value glow" id="activeCount">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label" data-i18n="inactiveAccounts">غير نشط</span>
+          <span class="stat-value" id="inactiveCount">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label" data-i18n="trialAccounts">تجريبي</span>
+          <span class="stat-value" id="trialCount">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label" data-i18n="forgottenAccounts">منسي</span>
+          <span class="stat-value" id="forgottenCount">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label" data-i18n="pendingPayments">غير مدفوع</span>
+          <span class="stat-value" id="pendingCount">0</span>
+        </div>
+      </section>
+
+      <section class="card form-card">
+        <div class="form-header">
+          <h2 data-i18n="addNewAccount">إضافة حساب جديد</h2>
+          <div class="type-switch" id="typeSwitch">
+            <button type="button" class="type-btn active" data-type="subscription" data-i18n="addSubscriptionTab">إضافة حساب</button>
+            <button type="button" class="type-btn" data-type="trial" data-i18n="addTrialTab">إضافة حساب تجريبي</button>
+          </div>
+        </div>
+        <form id="accountForm">
+          <input type="hidden" id="accountType" name="accountType" value="subscription">
+          <input type="hidden" id="statusValue" name="statusValue" value="active">
+          <input type="hidden" id="editingId" name="editingId" value="">
+          <div class="form-grid">
+            <div class="form-row">
+              <label for="name" data-i18n="nameLabel">اسم العميل</label>
+              <input id="name" name="name" type="text" data-i18n-placeholder="namePlaceholder" placeholder="الاسم الكامل" required>
+            </div>
+
+            <div class="form-row">
+              <label for="email" data-i18n="emailLabel">البريد الإلكتروني</label>
+              <input id="email" name="email" type="text" data-i18n-placeholder="emailPlaceholder" placeholder="example@email.com">
+            </div>
+
+            <div class="form-row">
+              <label for="service" data-i18n="serviceLabel">نوع الخدمة</label>
+              <input type="text" id="service" name="service" list="serviceList" data-i18n-placeholder="servicePlaceholder" placeholder="أدخل أي خدمة (مثل: Netflix، Spotify، koki، إلخ)" required autocomplete="off">
+              <datalist id="serviceList"></datalist>
+              <small class="field-hint" style="opacity: 0.7; font-size: 0.85rem; margin-top: 0.25rem;" data-i18n="serviceHint">اختر من القائمة أو أضف خدمة جديدة</small>
+            </div>
+
+            <div class="form-row" data-field="service-email">
+              <label for="serviceEmail" data-i18n="serviceEmailLabel">إيميل الخدمة</label>
+              <input id="serviceEmail" name="serviceEmail" type="text" data-i18n-placeholder="serviceEmailPlaceholder" placeholder="example@netflix.com">
+              <small class="field-hint" style="opacity: 0.7; font-size: 0.85rem; margin-top: 0.25rem;" data-i18n="serviceEmailHint">يمكنك إدخال إيميل الخدمة مع كلمة المرور (اختياري)</small>
+            </div>
+
+            <div class="form-row" data-field="payment-method">
+              <label for="paymentMethod" data-i18n="paymentMethodLabel">وسيلة الدفع</label>
+              <input type="text" id="paymentMethod" name="paymentMethod" list="paymentMethodList" data-i18n-placeholder="paymentMethodPlaceholder" placeholder="أدخل أي طريقة دفع (مثل: PayPal، رصيد اوريدو، إلخ)" autocomplete="off">
+              <datalist id="paymentMethodList"></datalist>
+              <small class="field-hint" style="opacity: 0.7; font-size: 0.85rem; margin-top: 0.25rem;" data-i18n="paymentMethodHint">اختر من القائمة أو أضف وسيلة دفع جديدة</small>
+            </div>
+
+            <div class="form-row" data-field="price">
+              <label for="price" data-i18n="priceLabel">السعر (DT)</label>
+              <input id="price" name="price" type="number" min="0" step="0.1" data-i18n-placeholder="pricePlaceholder" placeholder="0.0">
+            </div>
+
+            <div class="form-row" data-field="payment-status">
+              <label for="paymentStatus" data-i18n="paymentStatusLabel">حالة الدفع</label>
+              <select id="paymentStatus" name="paymentStatus">
+                <option value="paid" data-i18n="paymentStatusPaid">مدفوع</option>
+                <option value="pending" data-i18n="paymentStatusPending">غير مدفوع</option>
+                <option value="compensation" data-i18n="paymentStatusCompensation">تعويض</option>
+              </select>
+            </div>
+
+            <div class="form-row" data-field="payment-due">
+              <label for="paymentDueDays" data-i18n="paymentDueDaysLabel">مدة حتى الدفع (أيام)</label>
+              <input id="paymentDueDays" name="paymentDueDays" type="number" min="0" step="1" data-i18n-placeholder="paymentDueDaysPlaceholder" placeholder="7">
+              <small class="field-hint" data-i18n="paymentDueHint">سيُحدد التاريخ تلقائياً عند وجود دفعة غير مدفوعة.</small>
+              <input id="paymentDue" name="paymentDue" type="hidden">
+            </div>
+
+            <div class="form-row" data-field="start">
+              <label for="start" data-i18n="startLabel">تاريخ البداية</label>
+              <input id="start" name="start" type="date">
+            </div>
+
+            <div class="form-row" data-field="duration">
+              <label for="duration" data-i18n="durationLabel">مدة الاشتراك (أيام)</label>
+              <input id="duration" name="duration" type="number" min="1" step="1" data-i18n-placeholder="durationPlaceholder" placeholder="30" required>
+              <small class="field-hint" data-i18n="durationHint">اكتب عدد الأيام وسيتم حساب النهاية تلقائياً.</small>
+            </div>
+
+            <div class="form-row hidden" data-field="trial-duration">
+              <label for="trialDuration" data-i18n="trialDurationLabel">مدة التجربة (ساعات)</label>
+              <input id="trialDuration" name="trialDuration" type="number" min="0.1" step="0.1" data-i18n-placeholder="trialDurationPlaceholder" placeholder="24">
+              <small class="field-hint" data-i18n="trialDurationHint">تحدد عدد الساعات المتاحة للتجربة المجانية.</small>
+            </div>
+
+            <div class="form-row" data-field="expiry">
+              <label for="expiry" data-i18n="expiryLabel">تاريخ الانتهاء</label>
+              <input id="expiry" name="expiry" type="date">
+              <small class="field-hint" data-i18n="expiryAutoHint">يمكنك تعديله وسيتم حساب المدة تلقائياً، أو تعديل المدة وسيتم حساب التاريخ تلقائياً.</small>
+            </div>
+
+            <div class="form-row form-wide">
+              <label for="url" data-i18n="urlLabel">رابط (URL)</label>
+              <input id="url" name="url" type="url" data-i18n-placeholder="urlPlaceholder" placeholder="https://example.com">
+              <small class="field-hint" style="opacity: 0.7; font-size: 0.85rem; margin-top: 0.25rem;" data-i18n="urlHint">رابط صفحة فيسبوك أو موقع (اختياري)</small>
+            </div>
+
+            <div class="form-row form-wide">
+              <label for="notes" data-i18n="notesLabel">ملاحظات</label>
+              <textarea id="notes" name="notes" rows="2" data-i18n-placeholder="notesPlaceholder" placeholder="ملاحظات أو وعود العميل..."></textarea>
+            </div>
+        </div>
+
+          <div class="form-actions">
+            <button class="primary-btn" type="submit" data-i18n="saveAccount">حفظ الحساب</button>
+            <button class="ghost-btn hidden" id="cancelEdit" type="button" data-i18n="cancelEdit">إلغاء التعديل</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card list-card">
+        <div class="list-header">
+          <h2 data-i18n="accountsBoard">سجل الحسابات</h2>
+          <div class="list-tools">
+            <input id="search" type="search" class="search" data-i18n-placeholder="searchPlaceholder" placeholder="ابحث بالاسم، البريد، الخدمة، السعر، الرابط، الملاحظات أو التاريخ">
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <div class="filter-group" id="statusFilters">
+            <button type="button" class="filter-btn active" data-filter-type="status" data-filter="all" data-i18n="statusFilterAll">الكل</button>
+            <button type="button" class="filter-btn" data-filter-type="status" data-filter="active" data-i18n="statusFilterActive">نشط</button>
+            <button type="button" class="filter-btn" data-filter-type="status" data-filter="inactive" data-i18n="statusFilterInactive">غير نشط</button>
+            <button type="button" class="filter-btn" data-filter-type="status" data-filter="expired" data-i18n="statusFilterExpired">منتهي</button>
+            <button type="button" class="filter-btn" data-filter-type="status" data-filter="forgotten" data-i18n="statusFilterForgotten">منسي</button>
+            <button type="button" class="filter-btn" data-filter-type="status" data-filter="trial" data-i18n="statusFilterTrial">تجريبي</button>
+            <button type="button" class="filter-btn" data-filter-type="status" data-filter="paid" data-i18n="statusFilterPaid">مدفوع</button>
+            <button type="button" class="filter-btn" data-filter-type="status" data-filter="unpaid" data-i18n="statusFilterUnpaid">غير مدفوع</button>
+          </div>
+          <div class="filter-group dynamic" id="serviceFilters" aria-live="polite"></div>
+        </div>
+
+        <div id="missingAlert" class="alert hidden">
+          <span class="alert-icon" aria-hidden="true">⚠️</span>
+          <span data-i18n="missingExpiryWarning">هناك حسابات بدون تاريخ انتهاء! يرجى التحديث.</span>
+        </div>
+        <div id="forgottenAlert" class="alert alert-warning hidden">
+          <span class="alert-icon" aria-hidden="true">🔔</span>
+          <span data-i18n="forgottenWarning">هناك اشتراكات متأخرة! راجع قسم المنسي.</span>
+        </div>
+        <div id="paymentsAlert" class="alert alert-info hidden">
+          <span class="alert-icon" aria-hidden="true">💳</span>
+          <span data-i18n="pendingWarning">هناك دفعات غير مسددة! تحقق من حالة الدفع.</span>
+        </div>
+
+        <div class="table-wrapper">
+          <table class="data-grid" aria-describedby="accountsBoard">
+            <thead>
+              <tr>
+                <th data-i18n="colClient">العميل</th>
+                <th data-i18n="colService">الخدمة</th>
+                <th data-i18n="colPrice">السعر (DT)</th>
+                <th data-i18n="colStatus">الحالة</th>
+                <th data-i18n="colType">النوع</th>
+                <th data-i18n="colPayment">الدفع</th>
+                <th data-i18n="colStart">البداية</th>
+                <th data-i18n="colExpiry">النهاية</th>
+                <th data-i18n="colDuration">المدة</th>
+                <th data-i18n="colUrl">رابط</th>
+                <th data-i18n="colNotes">ملاحظات</th>
+                <th data-i18n="colActions">خيارات</th>
+              </tr>
+            </thead>
+        <tbody id="clientTable">
+          <tr class="empty-row">
+            <td colspan="12" data-i18n="emptyState">لا توجد بيانات هنا بعد.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="cf/datalists.js"></script>
+  <script src="cf/app.js" type="module"></script>
+</body>
+</html>
